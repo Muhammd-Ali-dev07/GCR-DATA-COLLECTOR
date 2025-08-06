@@ -1,0 +1,150 @@
+# # # task 1 part a
+# # i=1
+# # while i <= 5:
+# #     print('*' * i )
+# #     i +=1
+
+# # # task 1 part b
+# # i = 5
+# # while i >= 1:
+# #     print('*' * i )
+# #     i -= 1
+# # # task 1 part c
+# # i = 1
+# # while i <= 5:
+# #    j = 0
+# #    i += 1
+
+# # while j <= i:
+# #    print(j, end=' ')
+# #    j += 1
+# # print()
+# # # task 2
+import turtle
+
+# # spiral= turtle.Turtle()
+# # spiral.speed(0)
+
+# # lenght= 10
+# # count= 0
+
+# # while count < 100:
+# #     spiral.forward(lenght)
+# #     spiral.left(90)
+# #     lenght += 5
+# #     count += 1
+# # # task 3
+# # i = 1
+# # j = 10
+
+# # while i <= 10:
+# #     print(i,j)
+# #     i += 1
+# #     j -= 1
+# # task 5
+# import turtle
+# import os
+
+dance = turtle.Turtle()
+# # speed=0
+# # while True:
+# #     sides = 0
+# #     while sides < 4:
+# #         dance.forward(100)
+# #         dance.right(90)
+
+# #         sides += 1
+# #     dance.forward(50)
+# #     dance.right(45)
+# task 6 part a
+dance.penup()
+dance.forward(250)
+sidecount=1
+while sidecount<=3:
+    dance.pendown()
+    dance.forward(70)
+    dance.left(120)
+    sidecount+=1
+dance.penup()
+dance.backward(120)
+sidecount=1
+while sidecount<=4:
+    dance.pendown()
+    dance.forward(60)
+    dance.left(90)
+    sidecount+=1
+
+dance.penup()
+dance.backward(120)
+dance.pendown()
+sidecount=1
+while sidecount<=5:
+    dance.pendown()
+    dance.forward(50)
+    dance.left(72)
+    sidecount+=1
+
+dance.penup()
+dance.backward(120)
+dance.pendown()
+sidecount=1
+while sidecount<=6:
+    dance.pendown()
+    dance.forward(40)
+    dance.left(60)
+    sidecount+=1
+
+    dance.penup()
+dance.backward(120)
+dance.pendown()
+sidecount=1
+while sidecount<=7:
+    dance.pendown()
+    dance.forward(30)
+    dance.left(51)
+    sidecount+=1
+
+
+
+
+
+
+
+
+
+
+
+
+# task 6 part B
+# sidecount=1
+# while sidecount<=3:
+#     dance.forward(100)
+#     dance.left(120)
+#     sidecount+=1
+# sidecount=1
+# while sidecount<=4:
+#     dance.forward(100)
+#     dance.left(90)
+#     sidecount+=1
+# sidecount=1
+# while sidecount<=5:
+#     dance.forward(100)
+#     dance.left(72)
+#     sidecount+=1
+    
+# sidecount=1
+# while sidecount<=6:
+#     dance.forward(100)
+#     dance.left(60)
+#     sidecount+=1
+
+# sidecount=1
+# while sidecount<=7:
+#     dance.forward(100)
+#     dance.left(51)
+#     sidecount+=1
+# # task 7
+# num = 3
+# while num <= 30:
+#     print(num, end=' ')
+#     num += 3

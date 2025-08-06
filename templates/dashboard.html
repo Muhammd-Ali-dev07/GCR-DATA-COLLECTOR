@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Google Classroom Downloader</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(45, 45, 45, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #4285f4, #34a853);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        .logo h1 {
+            font-size: 20px;
+            background: linear-gradient(135deg, #4285f4, #34a853);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .welcome-text {
+            color: #e0e0e0;
+        }
+
+        .logout-btn {
+            background: rgba(255, 59, 48, 0.2);
+            border: 1px solid #ff3b30;
+            color: #ff6b6b;
+            padding: 8px 16px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 59, 48, 0.3);
+            transform: translateY(-1px);
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .dashboard-title {
+            font-size: 32px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #4285f4, #34a853);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .dashboard-subtitle {
+            color: #b0b0b0;
+            font-size: 16px;
+        }
+
+        /* Action Bar */
+        .action-bar {
+            background: rgba(45, 45, 45, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .select-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .select-all-btn, .process-all-btn, .refresh-btn {
+            background: linear-gradient(135deg, #4285f4, #34a853);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .select-all-btn:hover, .process-all-btn:hover, .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(66, 133, 244, 0.3);
+        }
+
+        .process-all-btn {
+            background: linear-gradient(135deg, #34a853, #4285f4);
+        }
+
+        .refresh-btn {
+            background: linear-gradient(135deg, #ff9500, #ff6b35);
+        }
+
+        .selected-count {
+            color: #4285f4;
+            font-weight: 600;
+            padding: 8px 16px;
+            background: rgba(66, 133, 244, 0.1);
+            border-radius: 20px;
+            border: 1px solid rgba(66, 133, 244, 0.3);
+        }
+
+        /* Courses Grid */
+        .courses-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .course-card {
+            background: rgba(45, 45, 45, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .course-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, #4285f4, #34a853);
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border-color: rgba(66, 133, 244, 0.3);
+        }
+
+        .course-card.selected {
+            border-color: #4285f4;
+            background: rgba(66, 133, 244, 0.1);
+            box-shadow: 0 0 20px rgba(66, 133, 244, 0.3);
+        }
+
+        .course-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .course-checkbox {
+            width: 20px;
+            height: 20px;
+            accent-color: #4285f4;
+            cursor: pointer;
+        }
+
+        .course-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #ffffff;
+            line-height: 1.3;
+        }
+
+        .course-section {
+            color: #b0b0b0;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .course-state {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .course-state.active {
+            background: rgba(52, 168, 83, 0.2);
+            color: #34a853;
+            border: 1px solid rgba(52, 168, 83, 0.3);
+        }
+
+        .course-state.archived {
+            background: rgba(255, 149, 0, 0.2);
+            color: #ff9500;
+            border: 1px solid rgba(255, 149, 0, 0.3);
+        }
+
+        .course-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .view-course-btn {
+            flex: 1;
+            background: rgba(66, 133, 244, 0.2);
+            border: 1px solid #4285f4;
+            color: #4285f4;
+            padding: 8px 16px;
+            border-radius: 20px;
+            text-decoration: none;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .view-course-btn:hover {
+            background: rgba(66, 133, 244, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .view-folder-btn {
+            background: rgba(52, 168, 83, 0.2);
+            border: 1px solid #34a853;
+            color: #34a853;
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .view-folder-btn:hover {
+            background: rgba(52, 168, 83, 0.3);
+        }
+
+        /* Error/Success Messages */
+        .message {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .message.error {
+            background: rgba(255, 59, 48, 0.1);
+            border: 1px solid rgba(255, 59, 48, 0.3);
+            color: #ff6b6b;
+        }
+
+        .message.success {
+            background: rgba(52, 168, 83, 0.1);
+            border: 1px solid rgba(52, 168, 83, 0.3);
+            color: #34a853;
+        }
+
+        /* Loading States */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid #4285f4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #b0b0b0;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #e0e0e0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                padding: 0 15px;
+            }
+
+            .main-content {
+                padding: 30px 15px;
+            }
+
+            .dashboard-title {
+                font-size: 24px;
+            }
+
+            .courses-container {
+                grid-template-columns: 1fr;
+            }
+
+            .action-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .select-actions {
+                justify-content: center;
+            }
+
+            .user-info {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-end;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .course-card {
+                padding: 20px;
+            }
+
+            .course-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">GC</div>
+                <h1>Classroom Downloader</h1>
+            </div>
+            <div class="user-info">
+                {% if user_name %}
+                    <span class="welcome-text">Welcome, {{ user_name }}!</span>
+                {% endif %}
+                <a href="/logout" class="logout-btn">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="dashboard-header">
+            <h2 class="dashboard-title">Your Google Classroom Courses</h2>
+            <p class="dashboard-subtitle">Select courses to download assignments and student submissions</p>
+        </div>
+
+        <!-- Error/Success Messages -->
+        {% if error %}
+        <div class="message error">
+            <span>⚠️</span>
+            <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <div id="messageContainer"></div>
+
+        <!-- Action Bar -->
+        <div class="action-bar">
+            <div class="select-actions">
+                <button class="select-all-btn" onclick="selectAllCourses()">
+                    <span>📚</span>
+                    Select All
+                </button>
+                <button class="select-all-btn" onclick="deselectAllCourses()" style="background: linear-gradient(135deg, #6c757d, #495057);">
+                    <span>❌</span>
+                    Deselect All
+                </button>
+                <div class="selected-count" id="selectedCount">0 courses selected</div>
+            </div>
+            <div class="select-actions">
+                <button class="process-all-btn" onclick="processSelectedCourses()" id="processBtn">
+                    <span>⬇️</span>
+                    Download Selected
+                </button>
+                <button class="refresh-btn" onclick="refreshCourses()">
+                    <span>🔄</span>
+                    Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Courses Grid -->
+        {% if courses %}
+        <div class="courses-container" id="coursesContainer">
+            {% for course in courses %}
+            <div class="course-card" data-course-id="{{ course.id }}">
+                <div class="course-header">
+                    <input type="checkbox" class="course-checkbox" data-course-id="{{ course.id }}" onchange="updateSelectedCount()">
+                    <span class="course-state {{ course.courseState.lower() }}">{{ course.courseState }}</span>
+                </div>
+                
+                <h3 class="course-title">{{ course.name }}</h3>
+                {% if course.section %}
+                <p class="course-section">Section: {{ course.section }}</p>
+                {% endif %}
+                
+                <div class="course-actions">
+                    <a href="/course/{{ course.id }}" class="view-course-btn">
+                        <span>👁️</span>
+                        View Assignments
+                    </a>
+                    <button class="view-folder-btn" onclick="openCourseFolder('{{ course.id }}', '{{ course.name }}')">
+                        📁
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📚</div>
+            <h3>No Courses Found</h3>
+            <p>It looks like you don't have any Google Classroom courses yet, or there was an issue loading them.</p>
+            <button class="refresh-btn" onclick="refreshCourses()" style="margin-top: 20px;">
+                <span>🔄</span>
+                Try Again
+            </button>
+        </div>
+        {% endif %}
+    </main>
+
+    <script>
+        let selectedCourses = new Set();
+
+        function updateSelectedCount() {
+            const checkboxes = document.querySelectorAll('.course-checkbox:checked');
+            selectedCourses = new Set(Array.from(checkboxes).map(cb => cb.dataset.courseId));
+            
+            const count = selectedCourses.size;
+            document.getElementById('selectedCount').textContent = `${count} course${count !== 1 ? 's' : ''} selected`;
+            
+            // Update visual states
+            document.querySelectorAll('.course-card').forEach(card => {
+                const courseId = card.dataset.courseId;
+                if (selectedCourses.has(courseId)) {
+                    card.classList.add('selected');
+                } else {
+                    card.classList.remove('selected');
+                }
+            });
+        }
+
+        function selectAllCourses() {
+            document.querySelectorAll('.course-checkbox').forEach(checkbox => {
+                checkbox.checked = true;
+            });
+            updateSelectedCount();
+        }
+
+        function deselectAllCourses() {
+            document.querySelectorAll('.course-checkbox').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            updateSelectedCount();
+        }
+
+        function showMessage(message, type = 'success') {
+            const container = document.getElementById('messageContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.innerHTML = `
+                <span>${type === 'error' ? '⚠️' : '✅'}</span>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 5000);
+        }
+
+        async function processSelectedCourses() {
+            if (selectedCourses.size === 0) {
+                showMessage('Please select at least one course to process.', 'error');
+                return;
+            }
+
+            const processBtn = document.getElementById('processBtn');
+            const originalText = processBtn.innerHTML;
+            
+            processBtn.innerHTML = '<div class="spinner"></div> Processing...';
+            processBtn.disabled = true;
+
+            try {
+                for (const courseId of selectedCourses) {
+                    const response = await fetch('/process_assignments', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            course_id: courseId,
+                            assignments: 'all' // Process all assignments for the course
+                        })
+                    });
+
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        const courseName = document.querySelector(`[data-course-id="${courseId}"] .course-title`).textContent;
+                        showMessage(`Successfully processed course: ${courseName}`, 'success');
+                    } else {
+                        showMessage(`Error processing course: ${result.error}`, 'error');
+                    }
+                }
+
+                showMessage(`Completed processing ${selectedCourses.size} course(s)!`, 'success');
+                
+            } catch (error) {
+                showMessage(`Error: ${error.message}`, 'error');
+            } finally {
+                processBtn.innerHTML = originalText;
+                processBtn.disabled = false;
+            }
+        }
+
+        async function openCourseFolder(courseId, courseName) {
+            try {
+                const folderName = courseName.replace(/[/\\]/g, '_');
+                const response = await fetch('/open_folder', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        folder_path: `courses/${folderName}`
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage('Folder opened successfully!', 'success');
+                } else {
+                    showMessage('Folder not found. Process the course first to create folders.', 'error');
+                }
+            } catch (error) {
+                showMessage(`Error opening folder: ${error.message}`, 'error');
+            }
+        }
+
+        function refreshCourses() {
+            location.reload();
+        }
+
+        // Add click handlers for course cards
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.course-card').forEach(card => {
+                card.addEventListener('click', function(e) {
+                    // Don't trigger if clicking on checkbox, buttons, or links
+                    if (e.target.matches('.course-checkbox, .view-course-btn, .view-folder-btn')) {
+                        return;
+                    }
+                    
+                    const checkbox = card.querySelector('.course-checkbox');
+                    checkbox.checked = !checkbox.checked;
+                    updateSelectedCount();
+                });
+            });
+
+            // Initial count update
+            updateSelectedCount();
+        });
+
+        // Auto-refresh every 5 minutes to sync with Google Classroom
+        setInterval(() => {
+            console.log('Auto-refreshing course data...');
+            // You could implement a silent refresh here
+        }, 300000); // 5 minutes
+    </script>
+</body>
+</html>

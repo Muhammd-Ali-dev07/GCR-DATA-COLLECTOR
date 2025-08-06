@@ -1,0 +1,6 @@
+Instruction:
+
+Read the document carefully
+Complete all tasks
+Any sort of plagiarism will result in zero marks
+You have to submit the python file.
